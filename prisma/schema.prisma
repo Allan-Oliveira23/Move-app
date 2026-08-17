@@ -1,0 +1,54 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url      = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model WorkoutDay {
+  id        String     @id @default(cuid())
+  weekday   Int        @unique
+  exercises Exercise[] 
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+}
+
+model Exercise {
+  id           String      @id @default(cuid())
+  name         String
+  sets         Int         @default(3)
+  repetitions  String
+  description  String?
+  isCompleted  Boolean     @default(false)
+  mediaUrl     String?
+  mediaType    String?
+  media        ExerciseMedia[]
+  workoutDayId String
+  workoutDay   WorkoutDay  @relation(fields: [workoutDayId], references: [id], onDelete: Cascade)
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+}
+
+model ExerciseMedia {
+  id         String   @id @default(cuid())
+  url        String
+  type       String
+  position   Int      @default(0)
+  exerciseId String
+  exercise   Exercise @relation(fields: [exerciseId], references: [id], onDelete: Cascade)
+  createdAt  DateTime @default(now())
+}
+
+model WorkoutHistory {
+  id        String   @id @default(cuid())
+  date      DateTime
+  weekday   Int
+  completed Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([date, weekday])
+}
